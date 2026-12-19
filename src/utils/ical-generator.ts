@@ -6,6 +6,7 @@ import {
 } from "adhan";
 import { format, subMonths } from "date-fns";
 import Calendar from "./Calendar";
+import { PRAYER_NAMES, type Language } from "./prayer-names";
 
 const generateEventIdCreator = (
   date: string,
@@ -35,6 +36,7 @@ export function createPrayerTimesICal({
   url,
   includeMiddleOfTheNight = false,
   includeLastThirdOfTheNight = false,
+  language = "en",
 }: {
   name: string;
   latitude: number;
@@ -45,7 +47,9 @@ export function createPrayerTimesICal({
   url: string;
   includeMiddleOfTheNight?: boolean;
   includeLastThirdOfTheNight?: boolean;
+  language?: Language;
 }) {
+  const names = PRAYER_NAMES[language];
   const calendar = new Calendar(
     "-//prayer-calendar.com///Prayer Calendar 1.1//EN",
     btoa(url),
@@ -71,45 +75,45 @@ export function createPrayerTimesICal({
     const timestamp = new Date();
     calendar.addEvent({
       uid: createEventId("Fajr"),
-      summary: "Fajr",
+      summary: names.fajr,
       timestamp,
       dateStart: prayerTimes.fajr,
       durationMinutes: 30,
     });
     calendar.addEvent({
       uid: createEventId("Dhuhr"),
-      summary: "Dhuhr",
+      summary: names.dhuhr,
       timestamp,
       dateStart: prayerTimes.dhuhr,
       durationMinutes: 30,
     });
     calendar.addEvent({
       uid: createEventId("Asr"),
-      summary: "Asr",
+      summary: names.asr,
       timestamp,
       dateStart: prayerTimes.asr,
       durationMinutes: 30,
     });
     calendar.addEvent({
       uid: createEventId("Maghrib"),
-      summary: "Maghrib",
+      summary: names.maghrib,
       timestamp,
       dateStart: prayerTimes.maghrib,
       durationMinutes: 30,
     });
     calendar.addEvent({
       uid: createEventId("Isha"),
-      summary: "Isha",
+      summary: names.isha,
       timestamp,
       dateStart: prayerTimes.isha,
       durationMinutes: 30,
     });
     if (includeMiddleOfTheNight || includeLastThirdOfTheNight) {
       const sunnahTimes = new SunnahTimes(prayerTimes);
-      if (includeLastThirdOfTheNight)
+      if (includeMiddleOfTheNight)
         calendar.addEvent({
           uid: createEventId("midnight"),
-          summary: "Middle of the night",
+          summary: names.middleOfTheNight,
           timestamp,
           dateStart: sunnahTimes.middleOfTheNight,
           durationMinutes: 5,
@@ -117,7 +121,7 @@ export function createPrayerTimesICal({
       if (includeLastThirdOfTheNight)
         calendar.addEvent({
           uid: createEventId("lastThird"),
-          summary: "Last third of the night starts",
+          summary: names.lastThirdOfTheNight,
           timestamp,
           dateStart: sunnahTimes.lastThirdOfTheNight,
           durationMinutes: 5,

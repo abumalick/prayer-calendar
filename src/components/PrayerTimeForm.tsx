@@ -9,6 +9,7 @@ import {
 import { format } from "date-fns";
 import { useCallback, useMemo } from "react";
 import useStoredState from "~/hooks/useStoredState";
+import { PRAYER_NAMES, toLanguage } from "~/utils/prayer-names";
 
 declare global {
   interface Window {
@@ -39,9 +40,14 @@ const PrayerTimeForm: React.FC<PrayerTimeFormProps> = () => {
     longitude: "",
     method: FIRST_METHOD,
     calendarName: "",
+    language: "en",
     includeMiddleOfTheNight: false,
     includeLastThirdOfTheNight: false,
   });
+
+  // Settings saved by earlier versions have no language
+  const language = toLanguage(data.language);
+  const names = PRAYER_NAMES[language];
 
   const resultUrl = useMemo(() => {
     if (!data.latitude || !data.longitude) return "";
@@ -50,6 +56,7 @@ const PrayerTimeForm: React.FC<PrayerTimeFormProps> = () => {
     _url.searchParams.set("latitude", roundString(data.latitude));
     _url.searchParams.set("longitude", roundString(data.longitude));
     _url.searchParams.set("method", data.method);
+    if (language !== "en") _url.searchParams.set("lang", language);
     if (data.includeMiddleOfTheNight) {
       _url.searchParams.set("includeMiddleOfTheNight", "1");
     }
@@ -66,6 +73,7 @@ const PrayerTimeForm: React.FC<PrayerTimeFormProps> = () => {
     data.latitude,
     data.longitude,
     data.method,
+    language,
     url,
   ]);
 
@@ -178,6 +186,18 @@ const PrayerTimeForm: React.FC<PrayerTimeFormProps> = () => {
               );
             })}
           </select>
+          <h3>Prayer names language</h3>
+          <select
+            name="language"
+            aria-label="Prayer names language"
+            value={language}
+            onChange={handleChangeGenerator("language")}
+          >
+            <option value="en">English</option>
+            <option value="ar" lang="ar">
+              العربية
+            </option>
+          </select>
           {/* <label
             style={{
               marginTop: 8,
@@ -220,36 +240,36 @@ const PrayerTimeForm: React.FC<PrayerTimeFormProps> = () => {
                 <th>Time</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody lang={language}>
               <tr>
-                <td>Fajr</td>
+                <td>{names.fajr}</td>
                 <td>{formatTime(generatedPrayerTimes.fajr)}</td>
               </tr>
               <tr>
-                <td>Dhuhr</td>
+                <td>{names.dhuhr}</td>
                 <td>{formatTime(generatedPrayerTimes.dhuhr)}</td>
               </tr>
               <tr>
-                <td>Asr</td>
+                <td>{names.asr}</td>
                 <td>{formatTime(generatedPrayerTimes.asr)}</td>
               </tr>
               <tr>
-                <td>Maghrib</td>
+                <td>{names.maghrib}</td>
                 <td>{formatTime(generatedPrayerTimes.maghrib)}</td>
               </tr>
               <tr>
-                <td>Isha</td>
+                <td>{names.isha}</td>
                 <td>{formatTime(generatedPrayerTimes.isha)}</td>
               </tr>
               {!!data.includeMiddleOfTheNight && (
                 <tr>
-                  <td>Middle of the night</td>
+                  <td>{names.middleOfTheNight}</td>
                   <td>{formatTime(generatedSunnahTime.middleOfTheNight)}</td>
                 </tr>
               )}
               {!!data.includeLastThirdOfTheNight && (
                 <tr>
-                  <td>Last third of the night</td>
+                  <td>{names.lastThirdOfTheNight}</td>
                   <td>{formatTime(generatedSunnahTime.lastThirdOfTheNight)}</td>
                 </tr>
               )}

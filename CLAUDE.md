@@ -9,11 +9,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | `bun install`    | Install dependencies                           |
 | `bun run dev`    | Start dev server at localhost:4321              |
 | `bun run build`  | Type-check (`astro check`) then build to `dist/` |
+| `bun test`       | Run the `/ical` feed tests                     |
 | `bun run preview`| Preview production build locally               |
 | `bun run deploy` | Build and deploy to Cloudflare Workers         |
 | `bun run deploy:www` | Deploy the www redirect Worker (rarely changes) |
-
-No test suite is configured.
 
 ## Architecture
 
@@ -29,12 +28,13 @@ The adapter dropped Cloudflare Pages support in v13, so this project cannot be d
 
 ### Request flow
 
-1. User fills out the React form (`PrayerTimeForm.tsx`, rendered with `client:only="react"`) — picks coordinates, calculation method, and optional sunnah time checkboxes.
+1. User fills out the React form (`PrayerTimeForm.tsx`, rendered with `client:only="react"`) — picks coordinates, calculation method, prayer names language, and optional sunnah time checkboxes.
 2. Form builds a URL pointing to `/ical` with query params (`latitude`, `longitude`, `method`, etc.).
 3. User pastes that URL into Google Calendar's "From URL" feature.
 4. `src/pages/ical.ts` — SSR API endpoint (`prerender = false`) — validates params, calls `createPrayerTimesICal`, returns `text/calendar`.
 5. `src/utils/ical-generator.ts` — generates ~13 months of prayer events using the **adhan** library, outputs iCal via the `Calendar` class.
-6. `src/utils/Calendar.ts` — minimal RFC 5545 iCal builder with line folding.
+6. `src/utils/prayer-names.ts` — event titles per language, shared by the feed and the form preview. `lang` is left out of English links.
+7. `src/utils/Calendar.ts` — minimal RFC 5545 iCal builder with line folding.
 
 ### Key libraries
 
